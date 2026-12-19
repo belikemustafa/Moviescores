@@ -1,9 +1,9 @@
 const CSP_HEADER = [
   "default-src 'self'",
   "script-src 'self' https://accounts.google.com/gsi/client",
-  "style-src 'self'",
+  "style-src 'self' https://fonts.googleapis.com",
   "img-src 'self' https://image.tmdb.org data:",
-  "font-src 'self'",
+  "font-src 'self' https://fonts.gstatic.com",
   "connect-src 'self' https://www.googleapis.com https://accounts.google.com",
   "frame-src https://accounts.google.com",
   "object-src 'none'",

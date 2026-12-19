@@ -1,32 +1,39 @@
 :root {
   color-scheme: light dark;
 
-  --bg-base: #0c0b0a;
-  --bg-surface: #141311;
-  --bg-hover: #1c1a17;
-  --bg-input: #11100e;
-  --ink: #f3efe8;
-  --ink-muted: #9b958b;
-  --ink-faint: #67625a;
-  --line: rgba(243, 239, 232, 0.11);
-  --line-strong: rgba(243, 239, 232, 0.24);
-  --accent: #d4a45a;
-  --accent-soft: rgba(212, 164, 90, 0.13);
-  --accent-ink: #0c0b0a;
-  --backdrop-fade: rgba(12, 11, 10, 0.52);
-  --bar-track: rgba(243, 239, 232, 0.12);
-  --shadow-poster: 0 22px 54px -16px rgba(0, 0, 0, 0.78);
-  --shadow-popover: 0 24px 64px -14px rgba(0, 0, 0, 0.72);
-  --grain-opacity: 0.028;
+  --bg-base: #090908;
+  --bg-surface: #131210;
+  --bg-glass: rgba(20, 19, 17, 0.72);
+  --bg-glass-strong: rgba(22, 20, 18, 0.88);
+  --bg-hover: #1e1c19;
+  --bg-input: rgba(255, 252, 245, 0.045);
+  --ink: #f5f1ea;
+  --ink-muted: #a19a8e;
+  --ink-faint: #6c665d;
+  --line: rgba(245, 241, 234, 0.095);
+  --line-strong: rgba(245, 241, 234, 0.22);
+  --specular: rgba(255, 250, 240, 0.08);
+  --accent: #deb062;
+  --accent-bright: #ecc57e;
+  --accent-soft: rgba(222, 176, 98, 0.14);
+  --accent-glow: rgba(222, 176, 98, 0.26);
+  --accent-ink: #0a0908;
+  --backdrop-top: rgba(9, 9, 8, 0.34);
+  --backdrop-mid: rgba(9, 9, 8, 0.72);
+  --bar-track: rgba(245, 241, 234, 0.11);
+  --shadow-card: 0 20px 50px -22px rgba(0, 0, 0, 0.85), inset 0 1px 0 var(--specular);
+  --shadow-poster: 0 28px 60px -18px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(245, 241, 234, 0.14);
+  --shadow-popover: 0 28px 72px -14px rgba(0, 0, 0, 0.85), inset 0 1px 0 var(--specular);
+  --grain-opacity: 0.032;
 
-  --font-serif: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif;
-  --font-sans: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
-  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --font-serif: "Newsreader", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
 
-  --radius-sm: 4px;
-  --radius-md: 6px;
-  --radius-lg: 10px;
-  --container-max: 56rem;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --container-max: 60rem;
 }
 
 /* Reflect meta[name="color-scheme"] override in CSS per Modern Web Guidance */
@@ -37,82 +44,108 @@
   color-scheme: light;
 }
 
-/* Theme: Paper (warm alabaster light) */
+/* Theme: Paper (warm museum alabaster light) */
 :root[data-theme="paper"] {
-  --bg-base: #f6f3ed;
-  --bg-surface: #efebe3;
-  --bg-hover: #e6e0d5;
-  --bg-input: #fbf9f5;
-  --ink: #181614;
-  --ink-muted: #5d574e;
-  --ink-faint: #847d72;
-  --line: rgba(24, 22, 20, 0.12);
-  --line-strong: rgba(24, 22, 20, 0.26);
-  --accent: #9a5b20;
-  --accent-soft: rgba(154, 91, 32, 0.1);
+  --bg-base: #f5f1e9;
+  --bg-surface: #ece6da;
+  --bg-glass: rgba(252, 249, 243, 0.78);
+  --bg-glass-strong: rgba(252, 249, 243, 0.92);
+  --bg-hover: #e4ddd0;
+  --bg-input: rgba(24, 22, 20, 0.045);
+  --ink: #171513;
+  --ink-muted: #5b554b;
+  --ink-faint: #878074;
+  --line: rgba(23, 21, 19, 0.11);
+  --line-strong: rgba(23, 21, 19, 0.24);
+  --specular: rgba(255, 255, 255, 0.75);
+  --accent: #9a581c;
+  --accent-bright: #b46924;
+  --accent-soft: rgba(154, 88, 28, 0.11);
+  --accent-glow: rgba(154, 88, 28, 0.2);
   --accent-ink: #faf7f2;
-  --backdrop-fade: rgba(246, 243, 237, 0.76);
-  --bar-track: rgba(24, 22, 20, 0.12);
-  --shadow-poster: 0 20px 44px -18px rgba(24, 22, 20, 0.35);
-  --shadow-popover: 0 20px 48px -12px rgba(24, 22, 20, 0.22);
+  --backdrop-top: rgba(245, 241, 233, 0.56);
+  --backdrop-mid: rgba(245, 241, 233, 0.86);
+  --bar-track: rgba(23, 21, 19, 0.12);
+  --shadow-card: 0 18px 40px -24px rgba(23, 21, 19, 0.24), inset 0 1px 0 var(--specular);
+  --shadow-poster: 0 22px 44px -18px rgba(23, 21, 19, 0.34), 0 0 0 1px rgba(23, 21, 19, 0.12);
+  --shadow-popover: 0 24px 56px -14px rgba(23, 21, 19, 0.22), inset 0 1px 0 var(--specular);
   --grain-opacity: 0.022;
 }
 
-/* Theme: Slate (deep cinema blue-charcoal) */
+/* Theme: Slate (deep cinema midnight steel) */
 :root[data-theme="slate"] {
-  --bg-base: #0d1217;
-  --bg-surface: #131a21;
-  --bg-hover: #1a232d;
-  --bg-input: #10161c;
-  --ink: #edf1f5;
-  --ink-muted: #93a0ad;
-  --ink-faint: #606e7c;
-  --line: rgba(237, 241, 245, 0.11);
-  --line-strong: rgba(237, 241, 245, 0.24);
-  --accent: #d49c4d;
-  --accent-soft: rgba(212, 156, 77, 0.14);
-  --accent-ink: #0d1217;
-  --backdrop-fade: rgba(13, 18, 23, 0.56);
-  --bar-track: rgba(237, 241, 245, 0.12);
+  --bg-base: #0a0f14;
+  --bg-surface: #111820;
+  --bg-glass: rgba(17, 24, 32, 0.74);
+  --bg-glass-strong: rgba(17, 24, 32, 0.9);
+  --bg-hover: #19232e;
+  --bg-input: rgba(236, 242, 248, 0.045);
+  --ink: #eef2f6;
+  --ink-muted: #93a1b0;
+  --ink-faint: #616f7e;
+  --line: rgba(238, 242, 246, 0.1);
+  --line-strong: rgba(238, 242, 246, 0.23);
+  --specular: rgba(238, 242, 246, 0.08);
+  --accent: #dba455;
+  --accent-bright: #e8b870;
+  --accent-soft: rgba(219, 164, 85, 0.14);
+  --accent-glow: rgba(219, 164, 85, 0.25);
+  --accent-ink: #0a0f14;
+  --backdrop-top: rgba(10, 15, 20, 0.36);
+  --backdrop-mid: rgba(10, 15, 20, 0.76);
+  --bar-track: rgba(238, 242, 246, 0.11);
 }
 
 /* Theme: Sepia (dark espresso parchment) */
 :root[data-theme="sepia"] {
-  --bg-base: #14100d;
-  --bg-surface: #1d1713;
-  --bg-hover: #261f19;
-  --bg-input: #18130f;
-  --ink: #efe5d6;
-  --ink-muted: #a69783;
-  --ink-faint: #736555;
-  --line: rgba(239, 229, 214, 0.12);
-  --line-strong: rgba(239, 229, 214, 0.25);
-  --accent: #cc7b4b;
-  --accent-soft: rgba(204, 123, 75, 0.15);
-  --accent-ink: #14100d;
-  --backdrop-fade: rgba(20, 16, 13, 0.58);
-  --bar-track: rgba(239, 229, 214, 0.12);
+  --bg-base: #120e0b;
+  --bg-surface: #1b1511;
+  --bg-glass: rgba(27, 21, 17, 0.76);
+  --bg-glass-strong: rgba(27, 21, 17, 0.9);
+  --bg-hover: #261e18;
+  --bg-input: rgba(242, 231, 214, 0.05);
+  --ink: #f1e7d8;
+  --ink-muted: #a99884;
+  --ink-faint: #756655;
+  --line: rgba(241, 231, 216, 0.11);
+  --line-strong: rgba(241, 231, 216, 0.24);
+  --specular: rgba(255, 242, 224, 0.08);
+  --accent: #d28150;
+  --accent-bright: #e39767;
+  --accent-soft: rgba(210, 129, 80, 0.15);
+  --accent-glow: rgba(210, 129, 80, 0.26);
+  --accent-ink: #120e0b;
+  --backdrop-top: rgba(18, 14, 11, 0.38);
+  --backdrop-mid: rgba(18, 14, 11, 0.76);
+  --bar-track: rgba(241, 231, 216, 0.11);
 }
 
-/* Theme: System (adapts to OS preference automatically) */
+/* Theme: System */
 @media (prefers-color-scheme: light) {
   :root[data-theme="system"] {
-    --bg-base: #f6f3ed;
-    --bg-surface: #efebe3;
-    --bg-hover: #e6e0d5;
-    --bg-input: #fbf9f5;
-    --ink: #181614;
-    --ink-muted: #5d574e;
-    --ink-faint: #847d72;
-    --line: rgba(24, 22, 20, 0.12);
-    --line-strong: rgba(24, 22, 20, 0.26);
-    --accent: #9a5b20;
-    --accent-soft: rgba(154, 91, 32, 0.1);
+    --bg-base: #f5f1e9;
+    --bg-surface: #ece6da;
+    --bg-glass: rgba(252, 249, 243, 0.78);
+    --bg-glass-strong: rgba(252, 249, 243, 0.92);
+    --bg-hover: #e4ddd0;
+    --bg-input: rgba(24, 22, 20, 0.045);
+    --ink: #171513;
+    --ink-muted: #5b554b;
+    --ink-faint: #878074;
+    --line: rgba(23, 21, 19, 0.11);
+    --line-strong: rgba(23, 21, 19, 0.24);
+    --specular: rgba(255, 255, 255, 0.75);
+    --accent: #9a581c;
+    --accent-bright: #b46924;
+    --accent-soft: rgba(154, 88, 28, 0.11);
+    --accent-glow: rgba(154, 88, 28, 0.2);
     --accent-ink: #faf7f2;
-    --backdrop-fade: rgba(246, 243, 237, 0.76);
-    --bar-track: rgba(24, 22, 20, 0.12);
-    --shadow-poster: 0 20px 44px -18px rgba(24, 22, 20, 0.35);
-    --shadow-popover: 0 20px 48px -12px rgba(24, 22, 20, 0.22);
+    --backdrop-top: rgba(245, 241, 233, 0.56);
+    --backdrop-mid: rgba(245, 241, 233, 0.86);
+    --bar-track: rgba(23, 21, 19, 0.12);
+    --shadow-card: 0 18px 40px -24px rgba(23, 21, 19, 0.24), inset 0 1px 0 var(--specular);
+    --shadow-poster: 0 22px 44px -18px rgba(23, 21, 19, 0.34), 0 0 0 1px rgba(23, 21, 19, 0.12);
+    --shadow-popover: 0 24px 56px -14px rgba(23, 21, 19, 0.22), inset 0 1px 0 var(--specular);
     --grain-opacity: 0.022;
   }
 }

@@ -2,6 +2,7 @@ import type { MovieDetailResponse } from "../../shared/types";
 import { createStarControl } from "../components/stars";
 import { getRecord, saveCustomSourceScore, saveMovieRating } from "../lib/db";
 import { el, tmdbImageUrl, wireDialogLightDismiss } from "../lib/dom";
+import { createSourceMark } from "../lib/icons";
 import {
   buildLookupUrl,
   getActiveSources,
@@ -232,7 +233,7 @@ export async function renderMovieView(
     const head = el(
       "div",
       { class: "score-cell-head" },
-      el("span", { class: "score-label" }, src.label),
+      el("span", { class: "score-brand" }, createSourceMark(src.id), el("span", { class: "score-label" }, src.label)),
       lookupUrl
         ? el(
             "a",
@@ -340,7 +341,7 @@ export async function renderMovieView(
 
   const cmpBtn = el(
     "button",
-    { type: "button", class: ctx.inCompare ? "btn btn-accent" : "btn" },
+    { type: "button", class: ctx.inCompare ? "btn btn-accent" : "btn btn-solid" },
     ctx.inCompare ? "In Compare" : "+ Compare"
   );
   cmpBtn.addEventListener("click", () => ctx.onToggleCompare(movie));

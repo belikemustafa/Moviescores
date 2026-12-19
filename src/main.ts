@@ -239,7 +239,12 @@ class ScoreThisApp {
     const root = document.getElementById("app")!;
     root.textContent = "";
 
-    const brandBtn = el("button", { type: "button", class: "brand-btn" }, "Score This");
+    const brandBtn = el(
+      "button",
+      { type: "button", class: "brand-btn" },
+      el("span", { class: "brand-dot", "aria-hidden": "true" }),
+      "Score This"
+    );
     brandBtn.addEventListener("click", () => this.navigate("/"));
 
     // Type-ahead Search Combobox
@@ -253,7 +258,7 @@ class ScoreThisApp {
     this.searchInputEl = el("input", {
       type: "search",
       class: "search-input",
-      placeholder: "Search films…",
+      placeholder: "Search any film…",
       autocomplete: "off",
       role: "combobox",
       "aria-autocomplete": "list",
@@ -274,7 +279,7 @@ class ScoreThisApp {
     const searchWrap = el(
       "div",
       { class: "search-wrap" },
-      el("div", { class: "search-box" }, searchIcon, this.searchInputEl),
+      el("div", { class: "search-box" }, searchIcon, this.searchInputEl, el("kbd", { class: "search-kbd", "aria-hidden": "true" }, "/")),
       this.suggestBoxEl
     );
 
@@ -407,6 +412,7 @@ class ScoreThisApp {
           class: "theme-pill",
           "aria-pressed": current === t.id ? "true" : "false",
         },
+        el("span", { class: `swatch-dot swatch-${t.id}`, "aria-hidden": "true" }),
         t.label
       );
       btn.addEventListener("click", () => {
@@ -560,21 +566,9 @@ class ScoreThisApp {
     this.mainEl.textContent = "";
     const wrap = el("div", { class: "container home-wrap" });
 
-    wrap.append(
-      el(
-        "section",
-        { class: "home-hero" },
-        el("h1", { class: "home-title" }, "Every score, aligned."),
-        el(
-          "p",
-          { class: "home-sub" },
-          "Search any film for IMDb, Rotten Tomatoes critics & audience, Metacritic, Letterboxd, and TMDB."
-        )
-      )
-    );
-
+    const spotlightSlot = el("section", { "aria-label": "Featured film" });
     const gridSection = el("section", { "aria-label": "Popular films" });
-    const filterAllBtn = el("button", { type: "button", class: "text-action-btn" }, "Filter all →");
+    const filterAllBtn = el("button", { type: "button", class: "text-action-btn" }, "Filter & sort all →");
     filterAllBtn.addEventListener("click", () => this.navigate("/search"));
 
     gridSection.append(
@@ -583,7 +577,7 @@ class ScoreThisApp {
 
     const grid = el("div", { class: "poster-grid" });
     gridSection.append(grid);
-    wrap.append(gridSection);
+    wrap.append(spotlightSlot, gridSection);
     this.mainEl.append(wrap);
 
     if (this.popularItems.length === 0) {
@@ -597,7 +591,53 @@ class ScoreThisApp {
       }
     }
 
-    for (const m of this.popularItems.slice(0, 8)) {
+    // Cinematic Spotlight Hero from top film with backdrop
+    const heroFilm = this.popularItems.find((m) => m.backdropPath) ?? this.popularItems[0];
+    if (heroFilm) {
+      const bgUrl = tmdbImageUrl(heroFilm.backdropPath, "w1280");
+      const posterUrl = tmdbImageUrl(heroFilm.posterPath, "w342");
+      const heroScore = heroFilm.imdbScore ?? heroFilm.tmdbScore;
+      const openBtn = el("button", { type: "button", class: "btn btn-solid spotlight-cta" }, "View All Scores");
+      openBtn.addEventListener("click", () => this.openMovie(heroFilm.tmdbId, heroFilm.title));
+
+      const spotlight = el(
+        "div",
+        { class: "spotlight-card" },
+        bgUrl ? el("img", { src: bgUrl, alt: "", class: "spotlight-bg", fetchpriority: "high" }) : null,
+        el("div", { class: "spotlight-scrim", "aria-hidden": "true" }),
+        el(
+          "div",
+          { class: "spotlight-content" },
+          el(
+            "div",
+            { class: "spotlight-poster" },
+            posterUrl
+              ? el("img", { src: posterUrl, alt: heroFilm.title })
+              : el("div", { class: "poster-fallback" }, heroFilm.title)
+          ),
+          el(
+            "div",
+            { class: "spotlight-meta" },
+            el("span", { class: "spotlight-kicker" }, "Spotlight"),
+            el("h1", { class: "spotlight-title" }, heroFilm.title),
+            el(
+              "div",
+              { class: "spotlight-sub" },
+              heroFilm.year ? el("span", {}, String(heroFilm.year)) : null,
+              heroScore !== null ? el("span", {}, `IMDb ${heroScore.toFixed(1)}`) : null
+            )
+          ),
+          openBtn
+        )
+      );
+      spotlightSlot.append(spotlight);
+    }
+
+    const shelfItems = heroFilm
+      ? this.popularItems.filter((m) => m.tmdbId !== heroFilm.tmdbId).slice(0, 8)
+      : this.popularItems.slice(0, 8);
+
+    for (const m of shelfItems) {
       const posterUrl = tmdbImageUrl(m.posterPath, "w342");
       const score = m.imdbScore ?? m.tmdbScore;
       const card = el(
@@ -608,15 +648,11 @@ class ScoreThisApp {
           { class: "poster-card-frame" },
           posterUrl
             ? el("img", { src: posterUrl, alt: m.title, loading: "lazy" })
-            : el("div", { class: "poster-fallback" }, m.title)
+            : el("div", { class: "poster-fallback" }, m.title),
+          score !== null ? el("span", { class: "poster-score-tag" }, score.toFixed(1)) : null
         ),
         el("div", { class: "poster-card-title" }, m.title),
-        el(
-          "div",
-          { class: "poster-card-meta" },
-          el("span", {}, m.year ? String(m.year) : "—"),
-          el("span", { class: "poster-card-score" }, score !== null ? score.toFixed(1) : "—")
-        )
+        el("div", { class: "poster-card-meta" }, el("span", {}, m.year ? String(m.year) : "—"))
       );
       card.addEventListener("click", () => this.openMovie(m.tmdbId, m.title));
       grid.append(card);

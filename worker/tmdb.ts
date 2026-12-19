@@ -42,6 +42,7 @@ interface TmdbSearchRaw {
     title: string;
     release_date?: string;
     poster_path?: string | null;
+    backdrop_path?: string | null;
     genre_ids?: number[];
     vote_average?: number;
     vote_count?: number;
@@ -107,6 +108,7 @@ async function enrichWithImdb(
       title: String(r.title ?? ""),
       year: parseYear(r.release_date),
       posterPath: safePosterPath(r.poster_path),
+      backdropPath: safePosterPath(r.backdrop_path),
       genreIds: Array.isArray(r.genre_ids)
         ? r.genre_ids.filter((g): g is number => typeof g === "number")
         : [],
@@ -121,7 +123,7 @@ export async function searchMovies(
   query: string,
   page: number
 ): Promise<SearchResponse> {
-  const key = `tmdb:search:${query.toLowerCase()}:p${page}`;
+  const key = `tmdb:search:v2:${query.toLowerCase()}:p${page}`;
   const cached = await getCached<SearchResponse>(env, key);
   if (cached) return cached;
 
@@ -144,7 +146,7 @@ export async function searchMovies(
 }
 
 export async function getPopularMovies(env: Env, page = 1): Promise<SearchResponse> {
-  const key = `tmdb:popular:p${page}`;
+  const key = `tmdb:popular:v2:p${page}`;
   const cached = await getCached<SearchResponse>(env, key);
   if (cached) return cached;
 

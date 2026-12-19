@@ -187,6 +187,7 @@ export function openSettingsDialog(cb: SettingsCallbacks): void {
           class: "theme-pill",
           "aria-pressed": curTheme === t.id ? "true" : "false",
         },
+        el("span", { class: `swatch-dot swatch-${t.id}`, "aria-hidden": "true" }),
         t.label
       );
       btn.addEventListener("click", () => {

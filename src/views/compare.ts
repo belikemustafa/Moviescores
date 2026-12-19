@@ -1,6 +1,6 @@
 import type { MovieDetailResponse } from "../../shared/types";
 import { getAllRecords } from "../lib/db";
-import { el } from "../lib/dom";
+import { el, tmdbImageUrl } from "../lib/dom";
 import { getActiveSources, resolveScoreForMovie, type SourcePreferences } from "../lib/sources";
 
 export interface CompareViewContext {
@@ -57,6 +57,7 @@ export async function renderCompareView(
   const headRow = el("tr", {}, el("th", { scope: "col" }, "Source"));
 
   for (const m of ctx.movies) {
+    const posterUrl = tmdbImageUrl(m.posterPath, "w185");
     const titleBtn = el("button", { type: "button", class: "compare-movie-btn" }, m.title);
     titleBtn.addEventListener("click", () => ctx.onSelectMovie(m.tmdbId, m.title));
 
@@ -71,8 +72,17 @@ export async function renderCompareView(
       el(
         "th",
         { scope: "col" },
-        el("div", { class: "compare-head-row" }, titleBtn, rmBtn),
-        el("div", { class: "film-year-text" }, m.year ? String(m.year) : "—")
+        el(
+          "div",
+          { class: "compare-film-head" },
+          el("div", { class: "compare-poster" }, posterUrl ? el("img", { src: posterUrl, alt: "" }) : null),
+          el(
+            "div",
+            { class: "compare-head-meta" },
+            el("div", { class: "compare-head-row" }, titleBtn, rmBtn),
+            el("div", { class: "film-year-text" }, m.year ? String(m.year) : "—")
+          )
+        )
       )
     );
   }

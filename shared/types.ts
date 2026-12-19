@@ -34,6 +34,7 @@ export interface SearchResultItem {
   title: string;
   year: number | null;
   posterPath: string | null;
+  backdropPath: string | null;
   genreIds: number[];
   tmdbScore: number | null;
   imdbScore: number | null;
