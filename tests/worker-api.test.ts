@@ -174,4 +174,67 @@ describe("Worker API aggregation & fallbacks", () => {
     expect(json.scores.tt6751668).toEqual([8.5, 1000000]);
     expect(fetchSpy).not.toHaveBeenCalled();
   });
+
+  it("fetches all 6 core scores with ZERO MDBList/OMDb keys via IMDb shards + Wikidata slugs + direct structured JSON", async () => {
+    vi.spyOn(globalThis, "fetch").mockImplementation(async (input) => {
+      const url = typeof input === "string" ? input : input.toString();
+      if (url.startsWith("https://api.themoviedb.org/3/movie/496243")) {
+        return new Response(
+          JSON.stringify({
+            id: 496243,
+            title: "Parasite",
+            release_date: "2019-05-30",
+            vote_average: 8.5,
+            vote_count: 18000,
+            external_ids: { imdb_id: "tt6751668" },
+          })
+        );
+      }
+      if (url.startsWith("https://query.wikidata.org/sparql")) {
+        return new Response(
+          JSON.stringify({
+            results: {
+              bindings: [
+                {
+                  rtId: { value: "m/parasite_2019" },
+                  mcId: { value: "movie/parasite" },
+                  lbId: { value: "parasite-2019" },
+                },
+              ],
+            },
+          })
+        );
+      }
+      if (url === "https://www.rottentomatoes.com/m/parasite_2019") {
+        return new Response(
+          `<html><script id="media-scorecard-json" type="application/json">{"criticsScore":{"scorePercent":"99%"},"audienceScore":{"scorePercent":"90%"}}</script></html>`
+        );
+      }
+      if (url === "https://letterboxd.com/film/parasite-2019/") {
+        return new Response(
+          `<html><script type="application/ld+json">/* <![CDATA[ */{"aggregateRating":{"ratingValue":4.51,"bestRating":5}}/* ]]> */</script></html>`
+        );
+      }
+      if (url === "https://www.metacritic.com/movie/parasite/") {
+        return new Response(
+          `<html><script type="application/ld+json">{"aggregateRating":{"ratingValue":97,"bestRating":100}}</script></html>`
+        );
+      }
+      return new Response("Not found", { status: 404 });
+    });
+
+    const env = makeEnv({ "675": { tt6751668: [8.5, 1000000] } });
+    env.MDBLIST_API_KEY = undefined;
+    env.OMDB_API_KEY = undefined;
+
+    const res = await worker.fetch(new Request("https://example.com/api/movie/496243"), env);
+    expect(res.status).toBe(200);
+    const data = (await res.json()) as MovieDetailResponse;
+    expect(data.scores.imdb?.value).toBe(8.5);
+    expect(data.scores.rtCritics?.value).toBe(99);
+    expect(data.scores.rtAudience?.value).toBe(90);
+    expect(data.scores.metacritic?.value).toBe(97);
+    expect(data.scores.letterboxd?.value).toBe(4.51);
+    expect(data.scores.tmdb?.value).toBe(8.5);
+  });
 });

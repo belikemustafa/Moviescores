@@ -3,13 +3,19 @@ import type { Env, ScoreValue } from "./types";
 
 const WIKIDATA_SPARQL = "https://query.wikidata.org/sparql";
 
-export interface WikidataScores {
+export interface WikidataMovieData {
+  rtId: string | null; // e.g. "m/parasite_2019"
+  mcId: string | null; // e.g. "movie/parasite"
+  lbId: string | null; // e.g. "parasite-2019"
   rtCritics: ScoreValue | null;
   metacritic: ScoreValue | null;
   ign: ScoreValue | null;
 }
 
 interface SparqlBinding {
+  rtId?: { value?: string };
+  mcId?: { value?: string };
+  lbId?: { value?: string };
   score?: { value?: string };
   by?: { value?: string };
 }
@@ -37,29 +43,60 @@ function parseOutOfTen(raw: string): number | null {
   return null;
 }
 
+function safeRtId(raw: string | undefined): string | null {
+  if (!raw) return null;
+  const v = raw.trim().replace(/^\/+/, "");
+  return /^m\/[a-z0-9_-]{1,120}$/i.test(v) ? v : null;
+}
+
+function safeMcId(raw: string | undefined): string | null {
+  if (!raw) return null;
+  const v = raw.trim().replace(/^\/+|\/+$/g, "");
+  return /^movie\/[a-z0-9_-]{1,120}$/i.test(v) ? v : null;
+}
+
+function safeLbId(raw: string | undefined): string | null {
+  if (!raw) return null;
+  const v = raw.trim().replace(/^\/+|\/+$/g, "");
+  return /^[a-z0-9_-]{1,120}$/i.test(v) ? v : null;
+}
+
 /**
- * Free, unlimited fallback via Wikidata SPARQL (P444 review score + P447 scored by).
- * IMDb ID is strictly validated before interpolating into the SPARQL query.
+ * Free, unlimited Wikidata SPARQL query returning:
+ * - Canonical external slugs: Rotten Tomatoes (P1258), Metacritic (P1712), Letterboxd (P6127)
+ * - Fallback review scores (P444 / P447): Rotten Tomatoes, Metacritic, IGN
  */
-export async function fetchWikidataFallback(
+export async function fetchWikidataMovieData(
   env: Env,
   imdbId: string
-): Promise<WikidataScores> {
-  const empty: WikidataScores = { rtCritics: null, metacritic: null, ign: null };
+): Promise<WikidataMovieData> {
+  const empty: WikidataMovieData = {
+    rtId: null,
+    mcId: null,
+    lbId: null,
+    rtCritics: null,
+    metacritic: null,
+    ign: null,
+  };
   if (!/^tt\d{7,9}$/.test(imdbId)) return empty;
 
-  const key = `wikidata:${imdbId}`;
-  const cached = await getCached<WikidataScores>(env, key);
+  const key = `wikidata:v2:${imdbId}`;
+  const cached = await getCached<WikidataMovieData>(env, key);
   if (cached) return cached;
 
   const query = `
-    SELECT ?score ?by WHERE {
+    SELECT ?rtId ?mcId ?lbId ?score ?by WHERE {
       ?film wdt:P345 "${imdbId}" .
-      ?film p:P444 ?stmt .
-      ?stmt ps:P444 ?score .
-      ?stmt pq:P447 ?by .
-      VALUES ?by { wd:Q105584 wd:Q150248 wd:Q207708 }
-    } LIMIT 12
+      OPTIONAL { ?film wdt:P1258 ?rtId . }
+      OPTIONAL { ?film wdt:P1712 ?mcId . }
+      OPTIONAL { ?film wdt:P6127 ?lbId . }
+      OPTIONAL {
+        ?film p:P444 ?stmt .
+        ?stmt ps:P444 ?score .
+        ?stmt pq:P447 ?by .
+        VALUES ?by { wd:Q105584 wd:Q150248 wd:Q207708 }
+      }
+    } LIMIT 20
   `;
 
   try {
@@ -72,13 +109,18 @@ export async function fetchWikidataFallback(
         Accept: "application/sparql-results+json",
         "User-Agent": "ScoreThis/1.0 (https://github.com/belikemustafa/Moviescores)",
       },
+      signal: AbortSignal.timeout(4500),
     });
     if (!res.ok) return empty;
 
     const json = (await res.json()) as { results?: { bindings?: SparqlBinding[] } };
-    const out: WikidataScores = { ...empty };
+    const out: WikidataMovieData = { ...empty };
 
     for (const row of json.results?.bindings ?? []) {
+      if (!out.rtId) out.rtId = safeRtId(row.rtId?.value);
+      if (!out.mcId) out.mcId = safeMcId(row.mcId?.value);
+      if (!out.lbId) out.lbId = safeLbId(row.lbId?.value);
+
       const scoreText = row.score?.value ?? "";
       const byUri = row.by?.value ?? "";
 

@@ -3,7 +3,7 @@ export interface ScoreValue {
   scale: 5 | 10 | 100;
   unit: "%" | "/10" | "/5" | "/100";
   normalized: number; // 0..100 for aligned bars
-  source: "imdb_dataset" | "tmdb" | "mdblist" | "omdb" | "wikidata";
+  source: "imdb_dataset" | "tmdb" | "mdblist" | "omdb" | "wikidata" | "direct";
 }
 
 export interface MovieScores {

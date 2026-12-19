@@ -1,4 +1,9 @@
 import { pruneExpiredCache } from "./cache";
+import {
+  fetchDirectLetterboxd,
+  fetchDirectMetacritic,
+  fetchDirectRottenTomatoes,
+} from "./direct-scores";
 import { lookupImdbRatings, type ImdbShardEntry } from "./imdb";
 import { fetchMdbListScores, fetchOmdbFallback } from "./mdblist";
 import {
@@ -20,15 +25,26 @@ import {
   suggestMovies,
 } from "./tmdb";
 import type { Env, MovieDetailResponse, MovieScores, PublicConfigResponse } from "./types";
-import { fetchWikidataFallback } from "./wikidata";
+import { fetchWikidataMovieData } from "./wikidata";
 
 async function buildMovieDetail(env: Env, tmdbId: number): Promise<MovieDetailResponse> {
   const detail = await getMovieDetails(env, tmdbId);
 
-  const [imdbMap, mdbScores] = await Promise.all([
+  // Stage 1: Unlimited free sources (IMDb local shards + Wikidata slugs/scores + optional MDBList if configured)
+  const [imdbMap, wd, mdbScores] = await Promise.all([
     detail.imdbId
       ? lookupImdbRatings(env, [detail.imdbId])
       : Promise.resolve<Record<string, ImdbShardEntry>>({}),
+    detail.imdbId
+      ? fetchWikidataMovieData(env, detail.imdbId)
+      : Promise.resolve({
+          rtId: null,
+          mcId: null,
+          lbId: null,
+          rtCritics: null,
+          metacritic: null,
+          ign: null,
+        }),
     fetchMdbListScores(env, tmdbId, detail.year),
   ]);
 
@@ -62,24 +78,42 @@ async function buildMovieDetail(env: Env, tmdbId: number): Promise<MovieDetailRe
     metacriticUser: mdbScores?.metacriticUser ?? null,
     rogerEbert: mdbScores?.rogerEbert ?? null,
     myAnimeList: mdbScores?.myAnimeList ?? null,
-    ign: null,
+    ign: wd.ign,
   };
 
-  // Fallback chain if RT Critics or Metacritic missing (quota hit, key absent, or title missing)
-  if (detail.imdbId && (!scores.rtCritics || !scores.metacritic)) {
+  // Stage 2: Unlimited direct structured lookups (cached 7-60 days in D1) for any missing core score
+  const needRt = !scores.rtCritics || !scores.rtAudience;
+  const needLb = !scores.letterboxd;
+  const needMc = !scores.metacritic;
+
+  const [directRt, directLb, directMc] = await Promise.all([
+    needRt
+      ? fetchDirectRottenTomatoes(env, tmdbId, wd.rtId, detail.title, detail.year)
+      : Promise.resolve({ rtCritics: null, rtAudience: null }),
+    needLb
+      ? fetchDirectLetterboxd(env, tmdbId, wd.lbId, detail.title, detail.year)
+      : Promise.resolve(null),
+    needMc
+      ? fetchDirectMetacritic(env, tmdbId, wd.mcId, detail.title, detail.year)
+      : Promise.resolve(null),
+  ]);
+
+  if (!scores.rtCritics && directRt.rtCritics) scores.rtCritics = directRt.rtCritics;
+  if (!scores.rtAudience && directRt.rtAudience) scores.rtAudience = directRt.rtAudience;
+  if (!scores.letterboxd && directLb) scores.letterboxd = directLb;
+  if (!scores.metacritic && directMc) scores.metacritic = directMc;
+
+  // Stage 3: Wikidata P444 fallback & optional OMDb fallback if any score is still missing
+  if (!scores.rtCritics && wd.rtCritics) scores.rtCritics = wd.rtCritics;
+  if (!scores.metacritic && wd.metacritic) scores.metacritic = wd.metacritic;
+
+  if (detail.imdbId && (!scores.rtCritics || !scores.metacritic || !scores.imdb)) {
     const omdb = await fetchOmdbFallback(env, detail.imdbId, detail.year);
     if (omdb) {
       if (!scores.imdb && omdb.imdb) scores.imdb = omdb.imdb;
       if (!scores.rtCritics && omdb.rtCritics) scores.rtCritics = omdb.rtCritics;
       if (!scores.metacritic && omdb.metacritic) scores.metacritic = omdb.metacritic;
     }
-  }
-
-  if (detail.imdbId && (!scores.rtCritics || !scores.metacritic || !scores.ign)) {
-    const wd = await fetchWikidataFallback(env, detail.imdbId);
-    if (!scores.rtCritics && wd.rtCritics) scores.rtCritics = wd.rtCritics;
-    if (!scores.metacritic && wd.metacritic) scores.metacritic = wd.metacritic;
-    if (!scores.ign && wd.ign) scores.ign = wd.ign;
   }
 
   return {
